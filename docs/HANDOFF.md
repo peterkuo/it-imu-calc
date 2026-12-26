@@ -44,3 +44,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs it-imu-calc
 ## 已知限制與下一步
 - 本機已完成全套靜態與無頭煙霧驗收，待 GH 發布員統一建倉、啟用 Pages、線上驗收並投遞 `directory-queue`。
 - 轉正（移除 `Beta`）前須補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T23:17:58.579Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/it-imu-calc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/it-imu-calc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs it-imu-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
