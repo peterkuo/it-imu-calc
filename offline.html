@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Italy IMU Property Tax Calc — offline calculator for Italian IMU (Rendita Catastale x 1.05 x cadastral multiplier x municipal aliquota) with June Acconto and December Saldo split.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IT IMU Property Tax Calc">
+  <meta property="og:description" content="Calculate Italian IMU property tax offline: Rendita Catastale x 1.05 x cadastral multiplier (160/55/80/140/65) x aliquota, Acconto &amp; Saldo.">
+  <title>IT IMU Property Tax Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="belowMin"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="zero"] { background: var(--soft); color: var(--muted) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#annualTaxValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.min-notice {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--warn);
+  background: var(--warn-soft);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.min-notice[hidden] { display: none }
+
+.installment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.inst-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inst-box strong {
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.hint-note {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.chip-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip-btn {
+  flex: 1 1 auto;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.relief-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 8px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .num-grid { grid-template-columns: 1fr }
+  .relief-row { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .installment-grid { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.share-top-btn {
+  display: flex;
+  width: 100%;
+  margin-top: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#priorAliquotaWrap[hidden] { display: none }
+#priorAliquota {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">Italy IMU Tax Calc</strong>
+          <span class="region-badge" data-text="regionBadge">Italy · IT</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated annual IMU (F24 rounded)</span>
+        <span id="statusPill" class="status-pill" data-status="standard">Standard rate</span>
+      </div>
+      <div class="hero-metric">
+        <output id="annualTaxValue" dir="ltr">€ 1,425</output>
+        <span id="exactNote" class="sub-metric num"></span>
+      </div>
+      <p id="minNotice" class="min-notice" hidden data-text="belowMinNote"></p>
+      <div class="installment-grid">
+        <div class="inst-box">
+          <span class="muted" data-text="accontoLabel">Acconto (16 Jun)</span>
+          <strong id="accontoValue" class="num" dir="ltr">€ 712</strong>
+        </div>
+        <div class="inst-box">
+          <span class="muted" data-text="saldoLabel">Saldo (16 Dec)</span>
+          <strong id="saldoValue" class="num" dir="ltr">€ 713</strong>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="muted"><span data-text="baseInlineLabel">Taxable base</span>: <strong id="baseInlineValue" class="num" dir="ltr">€ 134,400</strong></span>
+        <span class="muted"><span data-text="f24CodeLabel">F24 code</span>: <strong id="f24CodeValue" class="num" dir="ltr">3918</strong></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="categoryLabel">Cadastral category &amp; multiplier</span>
+        <div class="cat-grid" role="group">
+          <button type="button" class="seg-btn" data-cat="A_RES">
+            <strong data-text="catAResName">A/2–A/7 · C/2,6,7</strong>
+            <small data-text="catAResSub">×160 · 2nd Home</small>
+          </button>
+          <button type="button" class="seg-btn" data-cat="C1">
+            <strong data-text="catC1Name">C/1</strong>
+            <small data-text="catC1Sub">×55 · Shop / Retail</small>
+          </button>
+          <button type="button" class="seg-btn" data-cat="A10">
+            <strong data-text="catA10Name">A/10 · D/5</strong>
+            <small data-text="catA10Sub">×80 · Office / Bank</small>
+          </button>
+          <button type="button" class="seg-btn" data-cat="A_LUX">
+            <strong data-text="catALuxName">A/1, A/8, A/9</strong>
+            <small data-text="catALuxSub">×160 · Luxury Home</small>
+          </button>
+          <button type="button" class="seg-btn" data-cat="B_C3">
+            <strong data-text="catBC3Name">B · C/3–C/5</strong>
+            <small data-text="catBC3Sub">×140 · Workshop</small>
+          </button>
+          <button type="button" class="seg-btn" data-cat="D_GEN">
+            <strong data-text="catDGenName">D (ex D/5)</strong>
+            <small data-text="catDGenSub">×65 · Industrial</small>
+          </button>
+        </div>
+        <p class="hint-note" data-text="primaCasaExemptNote"></p>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="rendita" class="label" data-text="renditaLabel">Rendita Catastale (€)</label>
+          <div class="stepper">
+            <button id="renditaDown" type="button" aria-label="-50">−50</button>
+            <input id="rendita" type="number" inputmode="decimal" min="0" max="1000000" step="10" value="800">
+            <button id="renditaUp" type="button" aria-label="+50">+50</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="aliquota" class="label" data-text="aliquotaLabel">Municipal aliquota (‰)</label>
+            <small id="aliquotaPct" class="muted num"></small>
+          </div>
+          <div class="stepper">
+            <button id="aliquotaDown" type="button" aria-label="-0.5">−0.5</button>
+            <input id="aliquota" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="10.6">
+            <button id="aliquotaUp" type="button" aria-label="+0.5">+0.5</button>
+          </div>
+          <div class="chip-row" role="group" aria-label="Common aliquota presets">
+            <button type="button" class="chip-btn" data-aliq="5.0">5.0‰</button>
+            <button type="button" class="chip-btn" data-aliq="7.6">7.6‰</button>
+            <button type="button" class="chip-btn" data-aliq="8.6">8.6‰</button>
+            <button type="button" class="chip-btn" data-aliq="10.6">10.6‰</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="ownershipPct" class="label" data-text="ownershipLabel">Ownership (%)</label>
+          <div class="stepper">
+            <button id="ownerDown" type="button" aria-label="-10%">−10</button>
+            <input id="ownershipPct" type="number" inputmode="decimal" min="1" max="100" step="1" value="100">
+            <button id="ownerUp" type="button" aria-label="+10%">+10</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="months" class="label" data-text="monthsLabel">Months (1–12)</label>
+          <div class="stepper">
+            <button id="monthsDown" type="button" aria-label="-1">−1</button>
+            <input id="months" type="number" inputmode="numeric" min="1" max="12" step="1" value="12">
+            <button id="monthsUp" type="button" aria-label="+1">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="reliefLabel">Statutory reduction</span>
+        <div class="relief-row" role="group">
+          <button type="button" class="mode-btn" data-relief="none" data-text="reliefNone">None (100%)</button>
+          <button type="button" class="mode-btn" data-relief="half" data-text="reliefHalf">−50% Base</button>
+          <button type="button" class="mode-btn" data-relief="concordato" data-text="reliefConcordato">−25% Tax</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <h2 class="section-title" data-text="breakdownHeading">Formula &amp; F24 Breakdown</h2>
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdRevalued">Rendita × 1.05</span>
+          <strong id="bdRevalued" class="num" dir="ltr">€ 840.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdBase">Base Imponibile</span>
+          <strong id="bdBase" class="num" dir="ltr">€ 134,400</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdProRata">Share &amp; months</span>
+          <strong id="bdProRata" class="num" dir="ltr">100% · 12/12</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdDetrazione">Detrazione (€200 max)</span>
+          <strong id="bdDetrazione" class="num accent-text" dir="ltr">€ 0.00</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy F24 summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" class="share-top-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+      <span data-text="share">Share</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="accontoModeHeading">Acconto Prior-Year Rate (Optional)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-acconto-mode="same" data-text="accontoModeSame">Use current aliquota for Acconto (50% / 50%)</button>
+        <button type="button" class="rule-btn" data-acconto-mode="prior" data-text="accontoModePrior">Use prior-year aliquota for June Acconto</button>
+      </div>
+      <div id="priorAliquotaWrap" class="field" hidden>
+        <label for="priorAliquota" class="label" data-text="priorAliquotaLabel">Prior-year aliquota (‰)</label>
+        <input id="priorAliquota" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="10.6">
+      </div>
+      <p data-text="accontoModeNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Official Constants (2025–2026)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-imu-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Italy-specific app: UI supports native Italian (it) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Italy IMU Tax Calc",
+    "regionBadge": "Italy · IT",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Estimated annual IMU (F24 rounded)",
+    "exactNote": "Exact before Euro rounding: €{exact}",
+    "belowMinNote": "Below €12 national minimum threshold — verify your Comune's minimum.",
+    "accontoLabel": "Acconto (16 Jun)",
+    "saldoLabel": "Saldo (16 Dec)",
+    "statusStandard": "Standard rate",
+    "statusReduced": "Reduced / Detrazione",
+    "statusBelowMin": "Below €12 threshold",
+    "statusZero": "€0 due",
+    "baseInlineLabel": "Taxable base",
+    "f24CodeLabel": "F24 code",
+    "categoryLabel": "Cadastral category & multiplier",
+    "catAResName": "A/2–A/7 · C/2,6,7",
+    "catAResSub": "×160 · 2nd Home",
+    "catC1Name": "C/1",
+    "catC1Sub": "×55 · Shop / Retail",
+    "catA10Name": "A/10 · D/5",
+    "catA10Sub": "×80 · Office / Bank",
+    "catALuxName": "A/1, A/8, A/9",
+    "catALuxSub": "×160 · Luxury Home",
+    "catBC3Name": "B · C/3–C/5",
+    "catBC3Sub": "×140 · Workshop",
+    "catDGenName": "D (ex D/5)",
+    "catDGenSub": "×65 · Industrial",
+    "primaCasaExemptNote": "Non-luxury primary residence (A/2–A/7) is exempt from IMU (€0) under L. 160/2019.",
+    "renditaLabel": "Rendita Catastale (€)",
+    "aliquotaLabel": "Municipal aliquota (‰)",
+    "aliquotaPctEquiv": "= {pct}%",
+    "ownershipLabel": "Ownership (%)",
+    "monthsLabel": "Months (1–12)",
+    "reliefLabel": "Statutory reduction",
+    "reliefNone": "None (100%)",
+    "reliefHalf": "−50% Base (Comodato / Historic)",
+    "reliefConcordato": "−25% Tax (Canone concordato)",
+    "breakdownHeading": "Formula & F24 Breakdown",
+    "bdRevalued": "Rendita × 1.05",
+    "bdBase": "Base Imponibile",
+    "bdProRata": "Share & months",
+    "bdDetrazione": "Detrazione (€200 max)",
+    "copySummary": "Copy F24 summary",
+    "reset": "Reset",
+    "copied": "IMU summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Italy 2025–2026 L. 160/2019 formula). Not official tax, legal, or accounting advice.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "accontoModeHeading": "Acconto Prior-Year Rate (Optional)",
+    "accontoModeSame": "Use current aliquota for Acconto (50% / 50%)",
+    "accontoModePrior": "Use prior-year aliquota for June Acconto",
+    "priorAliquotaLabel": "Prior-year aliquota (‰)",
+    "accontoModeNote": "By law (L. 160/2019 c. 762), the June Acconto uses the prior year's municipal aliquota and the December Saldo settles the balance at the current year's deliberated rate.",
+    "regionHeading": "Applicable Country & Official Constants (2025–2026)",
+    "regionNotice": "Built exclusively for Italian municipal property tax IMU (Italy / IT). Implements L. 160/2019 & 2025–2026 Legge di Bilancio constants: +5% rendita revaluation, statutory multipliers (160, 140, 80, 65, 55), €200 detrazione for luxury primary homes (A/1, A/8, A/9), F24 Euro rounding (L. 296/2006 c. 166), and €12 default annual minimum. Always verify your Comune's latest delibera on MEF / Finanze before paying.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "Italy IMU Estimate ({cat} · ×{mult})\nRendita: €{rendita} → Base: €{base}\nAliquota: {aliq}‰ · Share: {pct}% · {months}/12 mos\nAnnual IMU (F24): €{annual} (Acconto Jun: €{acconto} · Saldo Dec: €{saldo})\nF24 Codice Tributo: {f24}"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Calcolo IMU Italia",
+    "regionBadge": "Italia · IT",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida e Regole",
+    "close": "Chiudi",
+    "heroLabel": "IMU annua stimata (arrotondata F24)",
+    "exactNote": "Importo esatto prima dell’arrotondamento: €{exact}",
+    "belowMinNote": "Sotto la soglia minima nazionale di €12 — verifica il regolamento del Comune.",
+    "accontoLabel": "Acconto (16 Giu)",
+    "saldoLabel": "Saldo (16 Dic)",
+    "statusStandard": "Aliquota ordinaria",
+    "statusReduced": "Ridotta / Detrazione",
+    "statusBelowMin": "Sotto soglia €12",
+    "statusZero": "€0 dovuti",
+    "baseInlineLabel": "Base imponibile",
+    "f24CodeLabel": "Codice F24",
+    "categoryLabel": "Categoria catastale e moltiplicatore",
+    "catAResName": "A/2–A/7 · C/2,6,7",
+    "catAResSub": "×160 · 2ª Casa",
+    "catC1Name": "C/1",
+    "catC1Sub": "×55 · Negozio",
+    "catA10Name": "A/10 · D/5",
+    "catA10Sub": "×80 · Ufficio",
+    "catALuxName": "A/1, A/8, A/9",
+    "catALuxSub": "×160 · Ab. Princ. Lusso",
+    "catBC3Name": "B · C/3–C/5",
+    "catBC3Sub": "×140 · Laboratorio",
+    "catDGenName": "D (escl. D/5)",
+    "catDGenSub": "×65 · Industriale",
+    "primaCasaExemptNote": "L’abitazione principale non di lusso (A/2–A/7) è esente da IMU (€0) ai sensi della L. 160/2019.",
+    "renditaLabel": "Rendita Catastale (€)",
+    "aliquotaLabel": "Aliquota comunale (‰)",
+    "aliquotaPctEquiv": "= {pct}%",
+    "ownershipLabel": "Quota possesso (%)",
+    "monthsLabel": "Mesi (1–12)",
+    "reliefLabel": "Agevolazione / Riduzione",
+    "reliefNone": "Nessuna (100%)",
+    "reliefHalf": "−50% Base (Comodato / Storico)",
+    "reliefConcordato": "−25% Imposta (Canone concordato)",
+    "breakdownHeading": "Dettaglio calcolo e F24",
+    "bdRevalued": "Rendita × 1,05",
+    "bdBase": "Base imponibile",
+    "bdProRata": "Quota e mesi",
+    "bdDetrazione": "Detrazione (€200 max)",
+    "copySummary": "Copia riepilogo F24",
+    "reset": "Azzera",
+    "copied": "Riepilogo IMU copiato negli appunti.",
+    "copyFallback": "Copia non riuscita. Seleziona e copia dallo schermo.",
+    "resetDone": "Valori ripristinati.",
+    "undo": "Annulla",
+    "disclaimerShort": "Solo stima locale indicativa (formula Italia 2025–2026, L. 160/2019). Non sostituisce la consulenza fiscale o legale ufficiale.",
+    "share": "Condividi",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Impossibile condividere o copiare il link.",
+    "accontoModeHeading": "Aliquota anno precedente per Acconto (opzionale)",
+    "accontoModeSame": "Usa aliquota attuale per Acconto (50% / 50%)",
+    "accontoModePrior": "Usa aliquota anno precedente per Acconto di giugno",
+    "priorAliquotaLabel": "Aliquota anno precedente (‰)",
+    "accontoModeNote": "Per legge (L. 160/2019 c. 762), l’acconto di giugno si calcola con le aliquote dell’anno precedente e il saldo di dicembre conguaglia con la delibera comunale dell’anno in corso.",
+    "regionHeading": "Paese applicabile e costanti ufficiali (2025–2026)",
+    "regionNotice": "Progettata esclusivamente per l’IMU italiana (Italia / IT). Applica le costanti della L. 160/2019 e Legge di Bilancio 2025–2026: rivalutazione rendita +5%, moltiplicatori catastali (160, 140, 80, 65, 55), detrazione €200 per abitazione principale di lusso (A/1, A/8, A/9), arrotondamento all’euro F24 (L. 296/2006 c. 166) e minimo annuo €12. Verifica sempre la delibera del tuo Comune su MEF / Dipartimento Finanze.",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "summaryTemplate": "Stima IMU Italia ({cat} · ×{mult})\nRendita: €{rendita} → Base: €{base}\nAliquota: {aliq}‰ · Quota: {pct}% · {months}/12 mesi\nIMU annua (F24): €{annual} (Acconto Giu: €{acconto} · Saldo Dic: €{saldo})\nCodice Tributo F24: {f24}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Italian IMU calculation engine (Legge 160/2019 & 2025-2026 Legge di Bilancio).
+// Monetary amounts are in EUR. F24 payments round to the nearest whole Euro (L. 296/2006 c. 166).
+const IMU_CATEGORIES = Object.freeze({
+  A_RES: Object.freeze({
+    id: 'A_RES',
+    multiplier: 160,
+    defaultAliquota: 10.6,
+    detrazioneBase: 0,
+    f24Code: '3918'
+  }),
+  C1: Object.freeze({
+    id: 'C1',
+    multiplier: 55,
+    defaultAliquota: 10.6,
+    detrazioneBase: 0,
+    f24Code: '3918'
+  }),
+  A10: Object.freeze({
+    id: 'A10',
+    multiplier: 80,
+    defaultAliquota: 10.6,
+    detrazioneBase: 0,
+    f24Code: '3918 / 3925'
+  }),
+  A_LUX: Object.freeze({
+    id: 'A_LUX',
+    multiplier: 160,
+    defaultAliquota: 5.0,
+    detrazioneBase: 200,
+    f24Code: '3912'
+  }),
+  B_C3: Object.freeze({
+    id: 'B_C3',
+    multiplier: 140,
+    defaultAliquota: 10.6,
+    detrazioneBase: 0,
+    f24Code: '3918'
+  }),
+  D_GEN: Object.freeze({
+    id: 'D_GEN',
+    multiplier: 65,
+    defaultAliquota: 10.6,
+    detrazioneBase: 0,
+    f24Code: '3925 / 3930'
+  })
+});
+
+const RELIEF_MODES = Object.freeze({
+  none: 1,
+  half: 0.5,
+  concordato: 0.75
+});
+
+const RIVALUTAZIONE = 1.05;
+const MINIMUM_PAYABLE_EUR = 12;
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function roundEuro(amount) {
+  const val = Math.max(0, Number(amount) || 0);
+  return Math.floor(val + 0.5 + 1e-9);
+}
+
+function normalizeConfig(input = {}) {
+  const category = Object.hasOwn(IMU_CATEGORIES, input.category) ? input.category : 'A_RES';
+  const defaultAliquota = IMU_CATEGORIES[category].defaultAliquota;
+  const rendita = Math.round(clampNumber(input.rendita, 0, 1000000, 800) * 100) / 100;
+  const aliquota = Math.round(clampNumber(input.aliquota, 0, 15, defaultAliquota) * 100) / 100;
+  const ownershipPct = Math.round(clampNumber(input.ownershipPct, 1, 100, 100) * 100) / 100;
+  const months = Math.round(clampNumber(input.months, 1, 12, 12));
+  const relief = Object.hasOwn(RELIEF_MODES, input.relief) ? input.relief : 'none';
+  const usePriorRate = Boolean(input.usePriorRate);
+  const priorAliquota = Math.round(clampNumber(input.priorAliquota, 0, 15, aliquota) * 100) / 100;
+  return {
+    category,
+    rendita,
+    aliquota,
+    ownershipPct,
+    months,
+    relief,
+    usePriorRate,
+    priorAliquota
+  };
+}
+
+function computeImu(input = {}) {
+  const cfg = normalizeConfig(input);
+  const cat = IMU_CATEGORIES[cfg.category];
+  const reliefFactor = RELIEF_MODES[cfg.relief];
+
+  const renditaRivalutata = cfg.rendita * RIVALUTAZIONE;
+  const baseImponibile = renditaRivalutata * cat.multiplier;
+  const baseAfterHalf = cfg.relief === 'half' ? baseImponibile * 0.5 : baseImponibile;
+  const proRataFactor = (cfg.ownershipPct / 100) * (cfg.months / 12);
+
+  const grossAnnual = baseImponibile * reliefFactor * (cfg.aliquota / 1000) * proRataFactor;
+  const detrazioneApplied = cat.detrazioneBase > 0
+    ? Math.min(grossAnnual, cat.detrazioneBase * proRataFactor)
+    : 0;
+  const annualExact = Math.max(0, grossAnnual - detrazioneApplied);
+  const annualRounded = roundEuro(annualExact);
+
+  // Acconto (due 16 June): 50% of annual tax using prior-year aliquota (or current if unchanged).
+  const accontoRate = cfg.usePriorRate ? cfg.priorAliquota : cfg.aliquota;
+  const accontoGross = baseImponibile * reliefFactor * (accontoRate / 1000) * proRataFactor * 0.5;
+  const accontoDetrazione = cat.detrazioneBase > 0
+    ? Math.min(accontoGross, cat.detrazioneBase * proRataFactor * 0.5)
+    : 0;
+  const accontoExact = Math.max(0, accontoGross - accontoDetrazione);
+  const accontoRounded = roundEuro(accontoExact);
+
+  const saldoExact = annualExact - accontoExact;
+  const saldoRounded = Math.max(0, annualRounded - accontoRounded);
+  const excessCredit = Math.max(0, accontoRounded - annualRounded);
+  const belowMinimum = annualRounded > 0 && annualRounded < MINIMUM_PAYABLE_EUR;
+
+  let status = 'standard';
+  if (annualRounded === 0) status = 'zero';
+  else if (belowMinimum) status = 'belowMin';
+  else if (cfg.relief !== 'none' || cfg.category === 'A_LUX') status = 'reduced';
+
+  return {
+    config: cfg,
+    cat,
+    reliefFactor,
+    proRataFactor,
+    renditaRivalutata,
+    baseImponibile,
+    baseAfterHalf,
+    grossAnnual,
+    detrazioneApplied,
+    annualExact,
+    annualRounded,
+    accontoExact,
+    accontoRounded,
+    saldoExact,
+    saldoRounded,
+    excessCredit,
+    belowMinimum,
+    status
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    IMU_CATEGORIES,
+    RELIEF_MODES,
+    RIVALUTAZIONE,
+    MINIMUM_PAYABLE_EUR,
+    roundEuro,
+    normalizeConfig,
+    computeImu
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'it-imu-calc.language';
+const stateKey = 'it-imu-calc.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  category: 'A_RES',
+  rendita: 800,
+  aliquota: 10.6,
+  ownershipPct: 100,
+  months: 12,
+  relief: 'none',
+  usePriorRate: false,
+  priorAliquota: 10.6
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEurWhole(amount) {
+  return '€ ' + Math.round(amount).toLocaleString('en-US');
+}
+
+function formatEurExact(amount) {
+  return Number(amount).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'it-imu-calc', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const res = computeImu(state);
+  state = res.config;
+
+  const pill = el('statusPill');
+  const statusMap = {
+    standard: t.statusStandard,
+    reduced: t.statusReduced,
+    belowMin: t.statusBelowMin,
+    zero: t.statusZero
+  };
+  pill.dataset.status = res.status;
+  pill.textContent = statusMap[res.status];
+
+  el('annualTaxValue').textContent = formatEurWhole(res.annualRounded);
+  el('exactNote').textContent = t.exactNote.replace('{exact}', formatEurExact(res.annualExact));
+  el('minNotice').hidden = !res.belowMinimum;
+
+  el('accontoValue').textContent = formatEurWhole(res.accontoRounded);
+  el('saldoValue').textContent = formatEurWhole(res.saldoRounded);
+  el('baseInlineValue').textContent = formatEurWhole(res.baseImponibile);
+  el('f24CodeValue').textContent = res.cat.f24Code;
+
+  for (const btn of document.querySelectorAll('[data-cat]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.cat === state.category));
+  }
+  for (const btn of document.querySelectorAll('[data-aliq]')) {
+    btn.setAttribute('aria-pressed', String(Math.abs(Number(btn.dataset.aliq) - state.aliquota) < 0.001));
+  }
+  for (const btn of document.querySelectorAll('[data-relief]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.relief === state.relief));
+  }
+  for (const btn of document.querySelectorAll('[data-acconto-mode]')) {
+    const mode = state.usePriorRate ? 'prior' : 'same';
+    btn.setAttribute('aria-pressed', String(btn.dataset.accontoMode === mode));
+  }
+
+  const priorWrap = el('priorAliquotaWrap');
+  if (priorWrap) priorWrap.hidden = !state.usePriorRate;
+
+  const renditaEl = el('rendita');
+  if (document.activeElement !== renditaEl) renditaEl.value = String(state.rendita);
+
+  const aliquotaEl = el('aliquota');
+  if (document.activeElement !== aliquotaEl) aliquotaEl.value = String(state.aliquota);
+  el('aliquotaPct').textContent = t.aliquotaPctEquiv.replace('{pct}', (state.aliquota / 10).toFixed(3));
+
+  const ownerEl = el('ownershipPct');
+  if (document.activeElement !== ownerEl) ownerEl.value = String(state.ownershipPct);
+
+  const monthsEl = el('months');
+  if (document.activeElement !== monthsEl) monthsEl.value = String(state.months);
+
+  const priorEl = el('priorAliquota');
+  if (priorEl && document.activeElement !== priorEl) priorEl.value = String(state.priorAliquota);
+
+  el('bdRevalued').textContent = '€ ' + formatEurExact(res.renditaRivalutata);
+  el('bdBase').textContent = formatEurWhole(res.baseAfterHalf);
+  el('bdProRata').textContent = `${state.ownershipPct}% · ${state.months}/12`;
+  el('bdDetrazione').textContent = '€ ' + formatEurExact(res.detrazioneApplied);
+}
+
+for (const btn of document.querySelectorAll('[data-cat]')) {
+  btn.onclick = () => {
+    const catId = btn.dataset.cat;
+    const prevDefault = IMU_CATEGORIES[state.category].defaultAliquota;
+    const nextDefault = IMU_CATEGORIES[catId].defaultAliquota;
+    const keepCustomRate = Math.abs(state.aliquota - prevDefault) > 0.001;
+    state = normalizeConfig({
+      ...state,
+      category: catId,
+      aliquota: keepCustomRate ? state.aliquota : nextDefault
+    });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-aliq]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, aliquota: Number(btn.dataset.aliq) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-relief]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, relief: btn.dataset.relief });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-acconto-mode]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, usePriorRate: btn.dataset.accontoMode === 'prior' });
+    saveState();
+    render();
+  };
+}
+
+function updateField(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+el('renditaDown').onclick = () => updateField({ rendita: Math.max(0, state.rendita - 50) });
+el('renditaUp').onclick = () => updateField({ rendita: state.rendita + 50 });
+el('rendita').oninput = () => {
+  const v = Number(el('rendita').value);
+  if (Number.isFinite(v) && v >= 0) updateField({ rendita: v });
+};
+el('rendita').onblur = () => { el('rendita').value = String(state.rendita); };
+
+el('aliquotaDown').onclick = () => updateField({ aliquota: Math.max(0, state.aliquota - 0.5) });
+el('aliquotaUp').onclick = () => updateField({ aliquota: Math.min(15, state.aliquota + 0.5) });
+el('aliquota').oninput = () => {
+  const v = Number(el('aliquota').value);
+  if (Number.isFinite(v) && v >= 0) updateField({ aliquota: v });
+};
+el('aliquota').onblur = () => { el('aliquota').value = String(state.aliquota); };
+
+el('ownerDown').onclick = () => updateField({ ownershipPct: Math.max(1, state.ownershipPct - 10) });
+el('ownerUp').onclick = () => updateField({ ownershipPct: Math.min(100, state.ownershipPct + 10) });
+el('ownershipPct').oninput = () => {
+  const v = Number(el('ownershipPct').value);
+  if (Number.isFinite(v) && v >= 1) updateField({ ownershipPct: v });
+};
+el('ownershipPct').onblur = () => { el('ownershipPct').value = String(state.ownershipPct); };
+
+el('monthsDown').onclick = () => updateField({ months: Math.max(1, state.months - 1) });
+el('monthsUp').onclick = () => updateField({ months: Math.min(12, state.months + 1) });
+el('months').oninput = () => {
+  const v = Number(el('months').value);
+  if (Number.isFinite(v) && v >= 1) updateField({ months: v });
+};
+el('months').onblur = () => { el('months').value = String(state.months); };
+
+el('priorAliquota').oninput = () => {
+  const v = Number(el('priorAliquota').value);
+  if (Number.isFinite(v) && v >= 0) updateField({ priorAliquota: v });
+};
+el('priorAliquota').onblur = () => { el('priorAliquota').value = String(state.priorAliquota); };
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = computeImu(state);
+  const catNameMap = {
+    A_RES: t.catAResName,
+    C1: t.catC1Name,
+    A10: t.catA10Name,
+    A_LUX: t.catALuxName,
+    B_C3: t.catBC3Name,
+    D_GEN: t.catDGenName
+  };
+  const text = t.summaryTemplate
+    .replace('{cat}', catNameMap[state.category])
+    .replace('{mult}', String(res.cat.multiplier))
+    .replace('{rendita}', formatEurExact(state.rendita))
+    .replace('{base}', Math.round(res.baseAfterHalf).toLocaleString('en-US'))
+    .replace('{aliq}', state.aliquota.toFixed(1))
+    .replace('{pct}', String(state.ownershipPct))
+    .replace('{months}', String(state.months))
+    .replace('{annual}', String(res.annualRounded))
+    .replace('{acconto}', String(res.accontoRounded))
+    .replace('{saldo}', String(res.saldoRounded))
+    .replace('{f24}', res.cat.f24Code);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
