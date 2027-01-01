@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="it" data-region="IT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Italy IMU Property Tax Calc — offline calculator for Italian IMU (Rendita Catastale x 1.05 x cadastral multiplier x municipal aliquota) with June Acconto and December Saldo split.">
+  <meta name="theme-color" content="#0f5c4d">
+  <meta name="description" content="Calcolo IMU 2026 offline (Legge 160/2019): Rendita Catastale × 1,05 × 160, esenzione prima casa non di lusso (€0), detrazione €200 A/1-A/8-A/9, aliquota 0,86%–1,06%, Acconto 16 giugno e Saldo 16 dicembre.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="IT IMU Property Tax Calc">
-  <meta property="og:description" content="Calculate Italian IMU property tax offline: Rendita Catastale x 1.05 x cadastral multiplier (160/55/80/140/65) x aliquota, Acconto &amp; Saldo.">
-  <title>IT IMU Property Tax Calc</title>
+  <meta property="og:title" content="Calcolo IMU 2026 (Italia)">
+  <meta property="og:description" content="Calcolatore IMU 2026 offline per immobili residenziali in Italia: base imponibile, esenzione abitazione principale, detrazione €200, Acconto e Saldo F24.">
+  <title>Calcolo IMU 2026 (Italia)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,238 +29,206 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Vai al calcolatore</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">Italy IMU Tax Calc</strong>
-          <span class="region-badge" data-text="regionBadge">Italy · IT</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V10l6-4.5L18 10v8M9.5 18v-5h5v5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Calcolo IMU 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">Rendita × 1,05 × 160 · Prima Casa €0 · Acconto &amp; Saldo F24</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Lingua</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="it" selected>IT</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="it-imu-calc-offline.html" data-text="offlineSave" data-title="offlineTitle">Versione offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated annual IMU (F24 rounded)</span>
-        <span id="statusPill" class="status-pill" data-status="standard">Standard rate</span>
-      </div>
-      <div class="hero-metric">
-        <output id="annualTaxValue" dir="ltr">€ 1,425</output>
-        <span id="exactNote" class="sub-metric num"></span>
-      </div>
-      <p id="minNotice" class="min-notice" hidden data-text="belowMinNote"></p>
-      <div class="installment-grid">
-        <div class="inst-box">
-          <span class="muted" data-text="accontoLabel">Acconto (16 Jun)</span>
-          <strong id="accontoValue" class="num" dir="ltr">€ 712</strong>
-        </div>
-        <div class="inst-box">
-          <span class="muted" data-text="saldoLabel">Saldo (16 Dec)</span>
-          <strong id="saldoValue" class="num" dir="ltr">€ 713</strong>
-        </div>
-      </div>
-      <div class="hero-foot">
-        <span class="muted"><span data-text="baseInlineLabel">Taxable base</span>: <strong id="baseInlineValue" class="num" dir="ltr">€ 134,400</strong></span>
-        <span class="muted"><span data-text="f24CodeLabel">F24 code</span>: <strong id="f24CodeValue" class="num" dir="ltr">3918</strong></span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">Italia IMU 2026 · L. 160/2019 (Base ×1,05×160 · Prima Casa A/2–A/7 Esente · Lusso −€200 · F24 16/06 &amp; 16/12)</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Riepilogo IMU 2026">
+      <div class="ms-item"><span data-text="msAnnual">IMU Annua</span><strong id="msAnnualVal">€1,780.80</strong></div>
+      <div class="ms-item"><span data-text="msF24">F24 (€)</span><strong id="msF24Val">€1,781</strong></div>
+      <div class="ms-item"><span data-text="msAcconto">Acconto</span><strong id="msAccontoVal">€890</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="categoryLabel">Cadastral category &amp; multiplier</span>
-        <div class="cat-grid" role="group">
-          <button type="button" class="seg-btn" data-cat="A_RES">
-            <strong data-text="catAResName">A/2–A/7 · C/2,6,7</strong>
-            <small data-text="catAResSub">×160 · 2nd Home</small>
-          </button>
-          <button type="button" class="seg-btn" data-cat="C1">
-            <strong data-text="catC1Name">C/1</strong>
-            <small data-text="catC1Sub">×55 · Shop / Retail</small>
-          </button>
-          <button type="button" class="seg-btn" data-cat="A10">
-            <strong data-text="catA10Name">A/10 · D/5</strong>
-            <small data-text="catA10Sub">×80 · Office / Bank</small>
-          </button>
-          <button type="button" class="seg-btn" data-cat="A_LUX">
-            <strong data-text="catALuxName">A/1, A/8, A/9</strong>
-            <small data-text="catALuxSub">×160 · Luxury Home</small>
-          </button>
-          <button type="button" class="seg-btn" data-cat="B_C3">
-            <strong data-text="catBC3Name">B · C/3–C/5</strong>
-            <small data-text="catBC3Sub">×140 · Workshop</small>
-          </button>
-          <button type="button" class="seg-btn" data-cat="D_GEN">
-            <strong data-text="catDGenName">D (ex D/5)</strong>
-            <small data-text="catDGenSub">×65 · Industrial</small>
-          </button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Dati Immobile e Aliquota (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Ripristina</button>
         </div>
-        <p class="hint-note" data-text="primaCasaExemptNote"></p>
-      </div>
 
-      <div class="num-grid">
-        <div class="field">
-          <label for="rendita" class="label" data-text="renditaLabel">Rendita Catastale (€)</label>
-          <div class="stepper">
-            <button id="renditaDown" type="button" aria-label="-50">−50</button>
-            <input id="rendita" type="number" inputmode="decimal" min="0" max="1000000" step="10" value="800">
-            <button id="renditaUp" type="button" aria-label="+50">+50</button>
+        <div class="preset-row" role="group" aria-label="Scenari rapidi">
+          <button type="button" class="chip" data-preset="secondHome106" data-text="presetSecond106">2ª Casa 1,06%</button>
+          <button type="button" class="chip" data-preset="primaCasaExempt" data-text="presetPrimaExempt">1ª Casa €0</button>
+          <button type="button" class="chip" data-preset="baseRate086" data-text="presetBase086">Base 0,86%</button>
+          <button type="button" class="chip" data-preset="luxuryPrimaryA1" data-text="presetLuxuryA1">Lusso A/1</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="renditaCatastaleEur" data-text="lblRendita">Rendita Catastale (€)</label>
+            <input id="renditaCatastaleEur" name="renditaCatastaleEur" type="text" inputmode="decimal" autocomplete="off" value="1000.00">
+            <small class="hint" data-text="hintRendita">Rendita catastale da visura (0.01–1000000.00 €, punto decimale). Rivalutata ×1,05 e moltiplicata ×160.</small>
+          </div>
+          <div class="field">
+            <label for="municipalRatePct" data-text="lblRate">Aliquota Comunale (%)</label>
+            <input id="municipalRatePct" name="municipalRatePct" type="text" inputmode="decimal" autocomplete="off" value="1.06">
+            <small class="hint" data-text="hintRate">0.86% base, 1.06% tetto ordinario (fino a 1.14% ex-TASI); 0.50%–0.60% per 1ª casa di lusso.</small>
+          </div>
+          <div class="field">
+            <label for="ownershipSharePct" data-text="lblShare">Quota di Possesso (%)</label>
+            <input id="ownershipSharePct" name="ownershipSharePct" type="text" inputmode="decimal" autocomplete="off" value="100.00">
+            <small class="hint" data-text="hintShare">Percentuale di proprietà (0.00–100.00%, es. 50.00 per comproprietà al 50%).</small>
+          </div>
+          <div class="field">
+            <label for="monthsOwned" data-text="lblMonths">Mesi di Possesso (1–12)</label>
+            <input id="monthsOwned" name="monthsOwned" type="text" inputmode="numeric" autocomplete="off" value="12">
+            <small class="hint" data-text="hintMonths">Numero intero di mesi di possesso nell'anno solare (1–12).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="isPrimaryResidence" data-text="lblPrimary">Abitazione Principale (Prima Casa)</label>
+            <select id="isPrimaryResidence" name="isPrimaryResidence">
+              <option value="false" data-text="optSecondHome" selected>No — Seconda Casa / Altro immobile</option>
+              <option value="true" data-text="optPrimaryHome">Sì — Abitazione Principale (residenza e dimora)</option>
+            </select>
+            <small class="hint" data-text="hintPrimary">L'abitazione principale non di lusso (A/2–A/7) è totalmente esente da IMU (€0,00).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="isLuxuryCategory" data-text="lblLuxury">Categoria di Lusso (A/1, A/8, A/9)</label>
+            <select id="isLuxuryCategory" name="isLuxuryCategory">
+              <option value="false" data-text="optNonLuxury" selected>No — Ordinaria (A/2–A/7)</option>
+              <option value="true" data-text="optLuxury">Sì — Lusso (A/1 signorili, A/8 ville, A/9 castelli)</option>
+            </select>
+            <small class="hint" data-text="hintLuxury">Se 1ª casa di lusso (A/1, A/8, A/9), l'IMU è dovuta con detrazione €200 proporzionata ai mesi.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="reliefMode" data-text="lblRelief">Riduzione di Legge</label>
+            <select id="reliefMode" name="reliefMode">
+              <option value="none" data-text="reliefNone" selected>Nessuna (100%)</option>
+              <option value="half_base" data-text="reliefHalf">−50% Base Imponibile (inagibile / storico / comodato)</option>
+              <option value="concordato_25" data-text="reliefConcordato">−25% Imposta (Canone Concordato, 75% dovuto)</option>
+            </select>
+            <small class="hint" data-text="hintRelief">Riduzioni previste da L. 160/2019 c. 747 (−50% base) e c. 760 (−25% canone concordato).</small>
           </div>
         </div>
 
-        <div class="field">
-          <div class="label-row">
-            <label for="aliquota" class="label" data-text="aliquotaLabel">Municipal aliquota (‰)</label>
-            <small id="aliquotaPct" class="muted num"></small>
-          </div>
-          <div class="stepper">
-            <button id="aliquotaDown" type="button" aria-label="-0.5">−0.5</button>
-            <input id="aliquota" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="10.6">
-            <button id="aliquotaUp" type="button" aria-label="+0.5">+0.5</button>
-          </div>
-          <div class="chip-row" role="group" aria-label="Common aliquota presets">
-            <button type="button" class="chip-btn" data-aliq="5.0">5.0‰</button>
-            <button type="button" class="chip-btn" data-aliq="7.6">7.6‰</button>
-            <button type="button" class="chip-btn" data-aliq="8.6">8.6‰</button>
-            <button type="button" class="chip-btn" data-aliq="10.6">10.6‰</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Salva in questo browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Cancella dati salvati</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confermi?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Annulla</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="num-grid">
-        <div class="field">
-          <label for="ownershipPct" class="label" data-text="ownershipLabel">Ownership (%)</label>
-          <div class="stepper">
-            <button id="ownerDown" type="button" aria-label="-10%">−10</button>
-            <input id="ownershipPct" type="number" inputmode="decimal" min="1" max="100" step="1" value="100">
-            <button id="ownerUp" type="button" aria-label="+10%">+10</button>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Stima IMU 2026 &amp; Rate F24</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copia</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Esporta CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Condividi</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Stampa A4</button>
           </div>
         </div>
 
-        <div class="field">
-          <label for="months" class="label" data-text="monthsLabel">Months (1–12)</label>
-          <div class="stepper">
-            <button id="monthsDown" type="button" aria-label="-1">−1</button>
-            <input id="months" type="number" inputmode="numeric" min="1" max="12" step="1" value="12">
-            <button id="monthsUp" type="button" aria-label="+1">+1</button>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiAnnual">IMU Annua Esatta (2 dec.)</span>
+            <strong id="kpiAnnualVal" class="kpi-value">€1,780.80</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiF24">Totale F24 (arrotondato €)</span>
+            <strong id="kpiF24Val" class="kpi-value">€1,781</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAcconto">Acconto (16 Giugno)</span>
+            <strong id="kpiAccontoVal" class="kpi-value">€890</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSaldo">Saldo (16 Dicembre)</span>
+            <strong id="kpiSaldoVal" class="kpi-value">€891</strong>
           </div>
         </div>
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="reliefLabel">Statutory reduction</span>
-        <div class="relief-row" role="group">
-          <button type="button" class="mode-btn" data-relief="none" data-text="reliefNone">None (100%)</button>
-          <button type="button" class="mode-btn" data-relief="half" data-text="reliefHalf">−50% Base</button>
-          <button type="button" class="mode-btn" data-relief="concordato" data-text="reliefConcordato">−25% Tax</button>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Dettaglio Calcolo L. 160/2019 &amp; F24</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowRevalued">Rendita Rivalutata (× 1,05)</dt><dd id="rowRevaluedVal">—</dd></div>
+            <div><dt data-text="rowBase">Base Imponibile Catastale (× 160)</dt><dd id="rowBaseVal">—</dd></div>
+            <div><dt data-text="rowEffBase">Base Imponibile Effettiva</dt><dd id="rowEffBaseVal">—</dd></div>
+            <div><dt data-text="rowRawImu">IMU Lorda (pro-quota e mesi)</dt><dd id="rowRawImuVal">—</dd></div>
+            <div><dt data-text="rowDeduction">Detrazione 1ª Casa Lusso (max €200)</dt><dd id="rowDeductionVal">—</dd></div>
+            <div><dt data-text="rowAnnualExact">IMU Annua Esatta</dt><dd id="rowAnnualExactVal">—</dd></div>
+            <div><dt data-text="rowAnnualF24">Totale Versamento F24 (L. 296/2006)</dt><dd id="rowAnnualF24Val">—</dd></div>
+            <div><dt data-text="rowAcconto">Acconto 16 Giugno (50%)</dt><dd id="rowAccontoVal">—</dd></div>
+            <div><dt data-text="rowSaldo">Saldo 16 Dicembre (conguaglio)</dt><dd id="rowSaldoVal">—</dd></div>
+            <div><dt data-text="rowF24Code">Codice Tributo F24</dt><dd id="rowF24CodeVal">—</dd></div>
+          </dl>
         </div>
-      </div>
-    </section>
 
-    <section class="card breakdown-card">
-      <h2 class="section-title" data-text="breakdownHeading">Formula &amp; F24 Breakdown</h2>
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdRevalued">Rendita × 1.05</span>
-          <strong id="bdRevalued" class="num" dir="ltr">€ 840.00</strong>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Appunti bloccati — seleziona e copia il testo qui sotto:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Chiudi</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdBase">Base Imponibile</span>
-          <strong id="bdBase" class="num" dir="ltr">€ 134,400</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdProRata">Share &amp; months</span>
-          <strong id="bdProRata" class="num" dir="ltr">100% · 12/12</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdDetrazione">Detrazione (€200 max)</span>
-          <strong id="bdDetrazione" class="num accent-text" dir="ltr">€ 0.00</strong>
-        </div>
-      </div>
+      </section>
+    </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy F24 summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base Normativa (2026) &amp; Limiti di Applicazione</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/" target="_blank" rel="noopener noreferrer">Dipartimento delle Finanze (MEF) — Imposta Municipale Propria (IMU)</a></li>
+        <li><a href="https://www.normattiva.it/" target="_blank" rel="noopener noreferrer">Normattiva — Legge 27 dicembre 2019, n. 160 (Art. 1 Commi 738–783, Nuova IMU)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" class="share-top-btn">
-      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
-      <span data-text="share">Share</span>
-    </button>
-
-    <section class="help-section">
-      <h3 data-text="accontoModeHeading">Acconto Prior-Year Rate (Optional)</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-acconto-mode="same" data-text="accontoModeSame">Use current aliquota for Acconto (50% / 50%)</button>
-        <button type="button" class="rule-btn" data-acconto-mode="prior" data-text="accontoModePrior">Use prior-year aliquota for June Acconto</button>
-      </div>
-      <div id="priorAliquotaWrap" class="field" hidden>
-        <label for="priorAliquota" class="label" data-text="priorAliquotaLabel">Prior-year aliquota (‰)</label>
-        <input id="priorAliquota" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="10.6">
-      </div>
-      <p data-text="accontoModeNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Country &amp; Official Constants (2025–2026)</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Chiudi</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>it-imu-calc-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="it-imu-calc.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Aggiornamento automatico online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Controlla aggiornamenti</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-imu-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

@@ -1,12 +1,12 @@
 {
-  "name": "IT IMU Property Tax Calc",
-  "short_name": "IT IMU Calc",
-  "lang": "en",
+  "name": "Calcolo IMU 2026 (Italia)",
+  "short_name": "Calcolo IMU",
+  "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#0f5c4d",
   "icons": [
     {
       "src": "./icons/app-192.png",

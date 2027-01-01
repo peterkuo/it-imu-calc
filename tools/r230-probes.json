@@ -1,0 +1,295 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "1,000.00",
+      null
+    ],
+    "min": "1",
+    "max": "100000000",
+    "extra": [
+      [
+        "1000",
+        100000
+      ],
+      [
+        "1000.00",
+        100000
+      ],
+      [
+        "450.50",
+        45050
+      ],
+      [
+        "1234.56",
+        123456
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "1000.123",
+        null
+      ]
+    ],
+    "basis": "IT-IMU-RENDITA: Strict positive EUR Rendita Catastale parser (0.01..1000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "renditaField": {
+      "field": "renditaCatastaleEur",
+      "outputId": "annualImuEur",
+      "evaluationDate": "2026-06-16",
+      "valid": [
+        "1000.00",
+        178080
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-10.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "1,000.00",
+          null
+        ],
+        [
+          "1000.123",
+          null
+        ]
+      ],
+      "basis": "Rendita Catastale in EUR (0.01..1000000.00, ungrouped, <=2dp)"
+    },
+    "primaryField": {
+      "field": "isPrimaryResidence",
+      "outputId": "annualImuEur",
+      "evaluationDate": "2026-06-16",
+      "valid": [
+        "true",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "yes",
+          null
+        ],
+        [
+          "1",
+          null
+        ]
+      ],
+      "basis": "Primary residence flag enum (false / true)"
+    },
+    "luxuryField": {
+      "field": "isLuxuryCategory",
+      "outputId": "annualImuEur",
+      "evaluationDate": "2026-06-16",
+      "valid": [
+        "true",
+        178080
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "A1",
+          null
+        ],
+        [
+          "1",
+          null
+        ]
+      ],
+      "basis": "Luxury category A/1-A/8-A/9 flag enum (false / true)"
+    },
+    "rateField": {
+      "field": "municipalRatePct",
+      "outputId": "annualImuEur",
+      "evaluationDate": "2026-06-16",
+      "valid": [
+        "0.86",
+        144480
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "1.15",
+          null
+        ],
+        [
+          "1.065",
+          null
+        ]
+      ],
+      "basis": "Municipal IMU rate % (0.00..1.14, <=2dp)"
+    },
+    "shareField": {
+      "field": "ownershipSharePct",
+      "outputId": "annualImuEur",
+      "evaluationDate": "2026-06-16",
+      "valid": [
+        "50.00",
+        89040
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "100.01",
+          null
+        ],
+        [
+          "50.123",
+          null
+        ]
+      ],
+      "basis": "Co-ownership share % (0.00..100.00, <=2dp)"
+    },
+    "monthsField": {
+      "field": "monthsOwned",
+      "outputId": "annualImuEur",
+      "evaluationDate": "2026-06-16",
+      "valid": [
+        "6",
+        89040
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "13",
+          null
+        ],
+        [
+          "6.5",
+          null
+        ]
+      ],
+      "basis": "Months of possession during calendar year (integer 1..12)"
+    },
+    "reliefField": {
+      "field": "reliefMode",
+      "outputId": "annualImuEur",
+      "evaluationDate": "2026-06-16",
+      "valid": [
+        "half_base",
+        89040
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "50pct",
+          null
+        ],
+        [
+          "exempt",
+          null
+        ]
+      ],
+      "basis": "Statutory reduction enum (none / half_base / concordato_25)"
+    }
+  },
+  "boundaries": {
+    "minimumPayable12EurCliff": {
+      "field": "renditaCatastaleEur",
+      "outputId": "isBelowMinimum",
+      "evaluationDate": "2026-06-16",
+      "before": [
+        "6.45",
+        true
+      ],
+      "at": [
+        "6.46",
+        false
+      ],
+      "after": [
+        "6.47",
+        false
+      ],
+      "basis": "L. 296/2006 c. 168 €12 minimum payable cliff at 1.06%: rendita €6.45 -> €11.49 (F24 €11, belowMin=true); €6.46 -> €11.50 (F24 €12, belowMin=false)"
+    },
+    "maxRate114Boundary": {
+      "field": "municipalRatePct",
+      "outputId": "annualImuEur",
+      "evaluationDate": "2026-06-16",
+      "before": [
+        "1.06",
+        178080
+      ],
+      "at": [
+        "1.14",
+        191520
+      ],
+      "after": [
+        "1.15",
+        null
+      ],
+      "basis": "L. 160/2019 municipal rate cap: 1.06% standard cap, 1.14% max with ex-TASI surcharge, >1.14% rejected"
+    },
+    "months12Boundary": {
+      "field": "monthsOwned",
+      "outputId": "annualImuEur",
+      "evaluationDate": "2026-06-16",
+      "before": [
+        "11",
+        163240
+      ],
+      "at": [
+        "12",
+        178080
+      ],
+      "after": [
+        "13",
+        null
+      ],
+      "basis": "Possession months cap: 11m = €1,632.40, 12m = €1,780.80, 13m rejected"
+    }
+  }
+}

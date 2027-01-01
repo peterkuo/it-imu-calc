@@ -1,0 +1,51 @@
+{
+  "slug": "it-imu-calc",
+  "region": "IT",
+  "modelFamily": "M11",
+  "defaultLang": "it",
+  "themeColor": "#0f5c4d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Italy IMU Property Tax Calc",
+  "displayNameZh": "義大利房產稅 IMU 試算",
+  "shortName": "Calcolo IMU",
+  "descriptionEn": "Calculate 2026 Italian IMU property tax offline (Legge 160/2019): Rendita Catastale x 1.05 x 160, non-luxury Prima Casa exemption (€0), luxury A/1-A/8-A/9 €200 deduction, 0.86%-1.06% municipal rate, Acconto (16 June) & Saldo (16 December), and F24 Euro rounding.",
+  "langs": ["it", "en", "zh-TW"],
+  "presets": {
+    "secondHome106": {
+      "renditaCatastaleEur": "1000.00",
+      "isPrimaryResidence": "false",
+      "isLuxuryCategory": "false",
+      "municipalRatePct": "1.06",
+      "ownershipSharePct": "100.00",
+      "monthsOwned": "12",
+      "reliefMode": "none"
+    },
+    "primaCasaExempt": {
+      "renditaCatastaleEur": "1000.00",
+      "isPrimaryResidence": "true",
+      "isLuxuryCategory": "false",
+      "municipalRatePct": "1.06",
+      "ownershipSharePct": "100.00",
+      "monthsOwned": "12",
+      "reliefMode": "none"
+    },
+    "baseRate086": {
+      "renditaCatastaleEur": "1000.00",
+      "isPrimaryResidence": "false",
+      "isLuxuryCategory": "false",
+      "municipalRatePct": "0.86",
+      "ownershipSharePct": "100.00",
+      "monthsOwned": "12",
+      "reliefMode": "none"
+    },
+    "luxuryPrimaryA1": {
+      "renditaCatastaleEur": "2000.00",
+      "isPrimaryResidence": "true",
+      "isLuxuryCategory": "true",
+      "municipalRatePct": "0.60",
+      "ownershipSharePct": "100.00",
+      "monthsOwned": "12",
+      "reliefMode": "none"
+    }
+  }
+}

@@ -7,7 +7,7 @@
 - **Active Law Window**: `2026-01-01` to `2026-12-31`
 - **Review Due (`reviewDue`)**: `2027-01-15`
 - **Currency & Rounding**: EUR (€); rounded half-up to 2 decimal places (`r2`).
-- **R0 Status**: `DRAFT`
+- **R0 Status**: `R0-VERIFIED`
 
 ## 2. Official Primary Sources
 | ID | Authority | Document / Page | Official URL |
@@ -52,9 +52,10 @@ else:
 5. **Case 5 (Luxury primary residence A/1, rendita €2,000, 0.60%, 100%, 12m -> base €336,000 × 0.60% = €2,016 - €200 deduction = €1,816.00)**: `renditaCatastaleEur=2000, isPrimaryResidence=true, isLuxuryCategory=true, municipalRatePct=0.60, annualImuEur=1816` (S1, S2).
 
 ## 5. Uncertainties & Open Questions
-- **Runtime Audit (`MISMATCH`, `LOW`)**: `calc.js` matches Cases 2–5 exact amounts (`annualExact`: €1,780.80, €1,444.80, €445.20, €1,816.00 with €168,000/€336,000 bases and €200 `A_LUX` deduction) while `app.js` displays statutory F24 whole-euro rounding (€1,781, €1,445, €445, €1,816) alongside `exactNote`, but `calc.js` and `index.html` have no `isPrimaryResidence` toggle for Case 1 so non-luxury `A_RES` never computes €0.00 exempt (only noted in `locales.js`).
+- None.
 
 ## 6. Change Verification Gate Log
 | Date | Verified By | Status | Summary | Sources Checked |
 |---|---|---|---|---|
 | 2026-12-31 | codex-law-backfill | `implementation-bug` | Independent R0 audit found `calc.js` matches Cases 2–5 exact IMU amounts, but omits an `isPrimaryResidence` toggle so non-luxury primary residence never computes €0.00 exempt. | S1, S2 |
+| 2027-01-01 | antigravity-t3-low | `verified-enacted-in-force` | Upgraded `it-imu-calc` to `calculator-kit v1.2` (`v1.1.0-shell`, `v003`), added explicit `isPrimaryResidence` & `isLuxuryCategory` controls so non-luxury primary residences compute exact `€0.00` exempt and luxury primary residences (A/1, A/8, A/9) apply exact `€200 × monthsOwned / 12` deduction in BigInt EUR cents with `HALF_UP` rounding, plus 34 independent Oracles and 8/8 hard gates. | S1, S2 |

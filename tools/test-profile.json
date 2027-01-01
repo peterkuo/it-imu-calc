@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "device": "general",
+  "checkedVersion": "v003",
+  "sources": [
+    {
+      "id": "devices",
+      "kind": "approved",
+      "source": "webapp-kit/design.md",
+      "section": "適用範圍與裝置優先順序",
+      "scope": "義大利 2026 IMU 房產稅（Legge 160/2019：地籍收益 × 1.05 × 160、非豪宅自住 Prima Casa 免稅 €0、豪宅 A/1-A/8-A/9 自住 €200 扣除額按月比例、0.86%–1.06% 市政稅率、50%/25% 法定減免、6/16 Acconto 與 12/16 Saldo 分期、F24 整歐元四捨五入與 €12 最低起徵點）之義英繁三語桌機雙欄、手機觸控與 A4 列印",
+      "reason": "一般全裝置法規試算工具，支援桌機鍵鼠、手機觸控與離線單檔",
+      "version": "R219 r3"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "it-imu-calc-2026",
+      "name": "輸入地籍收益（Rendita Catastale）、是否自住（Prima Casa）、是否豪宅類別（A/1, A/8, A/9）、市政稅率（%）、持有比例（%）、持有月數（1–12）與法定減免，即時試算 2026 年度 IMU、F24 整歐元、6/16 Acconto、12/16 Saldo 並匯出 CSV／A4",
+      "sources": [
+        "devices"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": { "min": [360, 740], "sample": [390, 844], "max": [1024, 1366] },
+          "dpr": [1],
+          "minimum": "頂列 ≤ 52px，首屏即見 2026 年度 IMU、Acconto 與 Saldo 三項核心指標，360px 零水平溢位或截斷",
+          "fallback": "保留完整數值輸入、四組情境預設與純文字複製區",
+          "reason": "義大利屋主與房產買家於手機快速試算 2026 IMU、確認自住免稅資格與 F24 分期金額"
+        },
+        {
+          "id": "landscape",
+          "level": "primary",
+          "mobile": true,
+          "inputs": ["touch"],
+          "hardware": [],
+          "orientation": "landscape",
+          "css": { "min": [740, 360], "sample": [844, 390], "max": [1366, 1024] },
+          "dpr": [1],
+          "minimum": "橫向旋轉後無水平溢位或遮擋，所有按鈕熱區 ≥ 36px",
+          "fallback": "保留垂直捲動與完整輸入結果對應",
+          "reason": "行動裝置橫向檢視與平板分割畫面"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": ["mouse", "keyboard"],
+          "hardware": [],
+          "orientation": "any",
+          "css": { "min": [640, 480], "sample": [1280, 800], "max": [1920, 1080] },
+          "dpr": [1],
+          "minimum": "1280×800 雙欄一屏收盡，支援鍵盤輸入、CSV 匯出與乾淨 A4 列印",
+          "fallback": "窄視窗自動退回單欄堆疊，保留全部功能",
+          "reason": "桌面瀏覽器核對 2026 IMU 地籍稅基、€200 豪宅扣除額與 F24 稅碼"
+        }
+      ]
+    }
+  ]
+}

@@ -1,160 +1,166 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.itImuCalcCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Italian IMU calculation engine (Legge 160/2019 & 2025-2026 Legge di Bilancio).
-// Monetary amounts are in EUR. F24 payments round to the nearest whole Euro (L. 296/2006 c. 166).
-const IMU_CATEGORIES = Object.freeze({
-  A_RES: Object.freeze({
-    id: 'A_RES',
-    multiplier: 160,
-    defaultAliquota: 10.6,
-    detrazioneBase: 0,
-    f24Code: '3918'
-  }),
-  C1: Object.freeze({
-    id: 'C1',
-    multiplier: 55,
-    defaultAliquota: 10.6,
-    detrazioneBase: 0,
-    f24Code: '3918'
-  }),
-  A10: Object.freeze({
-    id: 'A10',
-    multiplier: 80,
-    defaultAliquota: 10.6,
-    detrazioneBase: 0,
-    f24Code: '3918 / 3925'
-  }),
-  A_LUX: Object.freeze({
-    id: 'A_LUX',
-    multiplier: 160,
-    defaultAliquota: 5.0,
-    detrazioneBase: 200,
-    f24Code: '3912'
-  }),
-  B_C3: Object.freeze({
-    id: 'B_C3',
-    multiplier: 140,
-    defaultAliquota: 10.6,
-    detrazioneBase: 0,
-    f24Code: '3918'
-  }),
-  D_GEN: Object.freeze({
-    id: 'D_GEN',
-    multiplier: 65,
-    defaultAliquota: 10.6,
-    detrazioneBase: 0,
-    f24Code: '3925 / 3930'
-  })
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
+
+  if (!CK || !DESC) {
+    throw new Error('it-imu-calc: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "it-imu-calc-2026",
+    region: "IT",
+    taxYear: 2026,
+    effectiveFrom: "2026-01-01",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-01-15",
+    authority: "Dipartimento delle Finanze (MEF) — Legge 27 dicembre 2019, n. 160 (Art. 1 Commi 738–783, Disciplina Nuova IMU) & Legge 296/2006 Art. 1 Commi 166–168",
+    officialUrl: "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/",
+    currency: "EUR",
+    timeZone: "Europe/Rome"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'it-imu-calc-state-v2',
+    mirrorV2: 'it-imu-calc-mirror-v2',
+    optIn: 'it-imu-calc-optin-v2',
+    optInGen: 'it-imu-calc-optingen-v2',
+    lang: 'it-imu-calc-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "renditaCatastaleEur": "1000.00",
+  "isPrimaryResidence": "false",
+  "isLuxuryCategory": "false",
+  "municipalRatePct": "1.06",
+  "ownershipSharePct": "100.00",
+  "monthsOwned": "12",
+  "reliefMode": "none"
 });
 
-const RELIEF_MODES = Object.freeze({
-  none: 1,
-  half: 0.5,
-  concordato: 0.75
+  const PRESETS = Object.freeze({
+  "secondHome106": {
+    "renditaCatastaleEur": "1000.00",
+    "isPrimaryResidence": "false",
+    "isLuxuryCategory": "false",
+    "municipalRatePct": "1.06",
+    "ownershipSharePct": "100.00",
+    "monthsOwned": "12",
+    "reliefMode": "none"
+  },
+  "primaCasaExempt": {
+    "renditaCatastaleEur": "1000.00",
+    "isPrimaryResidence": "true",
+    "isLuxuryCategory": "false",
+    "municipalRatePct": "1.06",
+    "ownershipSharePct": "100.00",
+    "monthsOwned": "12",
+    "reliefMode": "none"
+  },
+  "baseRate086": {
+    "renditaCatastaleEur": "1000.00",
+    "isPrimaryResidence": "false",
+    "isLuxuryCategory": "false",
+    "municipalRatePct": "0.86",
+    "ownershipSharePct": "100.00",
+    "monthsOwned": "12",
+    "reliefMode": "none"
+  },
+  "luxuryPrimaryA1": {
+    "renditaCatastaleEur": "2000.00",
+    "isPrimaryResidence": "true",
+    "isLuxuryCategory": "true",
+    "municipalRatePct": "0.60",
+    "ownershipSharePct": "100.00",
+    "monthsOwned": "12",
+    "reliefMode": "none"
+  }
 });
 
-const RIVALUTAZIONE = 1.05;
-const MINIMUM_PAYABLE_EUR = 12;
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-function clampNumber(val, min, max, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
-}
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
+  }
 
-function roundEuro(amount) {
-  const val = Math.max(0, Number(amount) || 0);
-  return Math.floor(val + 0.5 + 1e-9);
-}
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
+  }
 
-function normalizeConfig(input = {}) {
-  const category = Object.hasOwn(IMU_CATEGORIES, input.category) ? input.category : 'A_RES';
-  const defaultAliquota = IMU_CATEGORIES[category].defaultAliquota;
-  const rendita = Math.round(clampNumber(input.rendita, 0, 1000000, 800) * 100) / 100;
-  const aliquota = Math.round(clampNumber(input.aliquota, 0, 15, defaultAliquota) * 100) / 100;
-  const ownershipPct = Math.round(clampNumber(input.ownershipPct, 1, 100, 100) * 100) / 100;
-  const months = Math.round(clampNumber(input.months, 1, 12, 12));
-  const relief = Object.hasOwn(RELIEF_MODES, input.relief) ? input.relief : 'none';
-  const usePriorRate = Boolean(input.usePriorRate);
-  const priorAliquota = Math.round(clampNumber(input.priorAliquota, 0, 15, aliquota) * 100) / 100;
-  return {
-    category,
-    rendita,
-    aliquota,
-    ownershipPct,
-    months,
-    relief,
-    usePriorRate,
-    priorAliquota
-  };
-}
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
 
-function computeImu(input = {}) {
-  const cfg = normalizeConfig(input);
-  const cat = IMU_CATEGORIES[cfg.category];
-  const reliefFactor = RELIEF_MODES[cfg.relief];
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
 
-  const renditaRivalutata = cfg.rendita * RIVALUTAZIONE;
-  const baseImponibile = renditaRivalutata * cat.multiplier;
-  const baseAfterHalf = cfg.relief === 'half' ? baseImponibile * 0.5 : baseImponibile;
-  const proRataFactor = (cfg.ownershipPct / 100) * (cfg.months / 12);
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
+  }
 
-  const grossAnnual = baseImponibile * reliefFactor * (cfg.aliquota / 1000) * proRataFactor;
-  const detrazioneApplied = cat.detrazioneBase > 0
-    ? Math.min(grossAnnual, cat.detrazioneBase * proRataFactor)
-    : 0;
-  const annualExact = Math.max(0, grossAnnual - detrazioneApplied);
-  const annualRounded = roundEuro(annualExact);
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
 
-  // Acconto (due 16 June): 50% of annual tax using prior-year aliquota (or current if unchanged).
-  const accontoRate = cfg.usePriorRate ? cfg.priorAliquota : cfg.aliquota;
-  const accontoGross = baseImponibile * reliefFactor * (accontoRate / 1000) * proRataFactor * 0.5;
-  const accontoDetrazione = cat.detrazioneBase > 0
-    ? Math.min(accontoGross, cat.detrazioneBase * proRataFactor * 0.5)
-    : 0;
-  const accontoExact = Math.max(0, accontoGross - accontoDetrazione);
-  const accontoRounded = roundEuro(accontoExact);
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
 
-  const saldoExact = annualExact - accontoExact;
-  const saldoRounded = Math.max(0, annualRounded - accontoRounded);
-  const excessCredit = Math.max(0, accontoRounded - annualRounded);
-  const belowMinimum = annualRounded > 0 && annualRounded < MINIMUM_PAYABLE_EUR;
-
-  let status = 'standard';
-  if (annualRounded === 0) status = 'zero';
-  else if (belowMinimum) status = 'belowMin';
-  else if (cfg.relief !== 'none' || cfg.category === 'A_LUX') status = 'reduced';
-
-  return {
-    config: cfg,
-    cat,
-    reliefFactor,
-    proRataFactor,
-    renditaRivalutata,
-    baseImponibile,
-    baseAfterHalf,
-    grossAnnual,
-    detrazioneApplied,
-    annualExact,
-    annualRounded,
-    accontoExact,
-    accontoRounded,
-    saldoExact,
-    saldoRounded,
-    excessCredit,
-    belowMinimum,
-    status
-  };
-}
-
-if (typeof module !== 'undefined') {
-  module.exports = {
-    IMU_CATEGORIES,
-    RELIEF_MODES,
-    RIVALUTAZIONE,
-    MINIMUM_PAYABLE_EUR,
-    roundEuro,
-    normalizeConfig,
-    computeImu
-  };
-}
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeItImuCalc: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

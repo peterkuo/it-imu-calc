@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "it-imu-calc",
+  "defaultLang": "it",
+  "accent": "#0f5c4d",
+  "accentSoft": "#e4f3ef",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "7dd5ec2ff441450f30090055462dd7511f39a5fe740a9bc3ccb694914ca3c3fb",
+    "site.js": "26dce58eab460a39c9c90ea9d218494fd65aa530d0e7f332160ed1199e99e338",
+    "download.js": "5b46942da979cbd51889aeedad2bb19ef6d8a3ec8974e3133a189edbe34f5034",
+    "style.css": "aac0f65642c60f60a844f70e415971148de26f050af296e33c6ea172a556d4b8"
+  }
+}

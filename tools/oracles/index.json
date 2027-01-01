@@ -1,0 +1,1288 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "it-imu-calc",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "1,000.00",
+        null
+      ],
+      "min": "1",
+      "max": "100000000",
+      "extra": [
+        [
+          "1000",
+          100000
+        ],
+        [
+          "1000.00",
+          100000
+        ],
+        [
+          "450.50",
+          45050
+        ],
+        [
+          "1234.56",
+          123456
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1000.123",
+          null
+        ]
+      ],
+      "basis": "IT-IMU-RENDITA: Strict positive EUR Rendita Catastale parser (0.01..1000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "renditaField": {
+        "field": "renditaCatastaleEur",
+        "outputId": "annualImuEur",
+        "evaluationDate": "2026-06-16",
+        "valid": [
+          "1000.00",
+          178080
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-10.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "1,000.00",
+            null
+          ],
+          [
+            "1000.123",
+            null
+          ]
+        ],
+        "basis": "Rendita Catastale in EUR (0.01..1000000.00, ungrouped, <=2dp)"
+      },
+      "primaryField": {
+        "field": "isPrimaryResidence",
+        "outputId": "annualImuEur",
+        "evaluationDate": "2026-06-16",
+        "valid": [
+          "true",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "yes",
+            null
+          ],
+          [
+            "1",
+            null
+          ]
+        ],
+        "basis": "Primary residence flag enum (false / true)"
+      },
+      "luxuryField": {
+        "field": "isLuxuryCategory",
+        "outputId": "annualImuEur",
+        "evaluationDate": "2026-06-16",
+        "valid": [
+          "true",
+          178080
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "A1",
+            null
+          ],
+          [
+            "1",
+            null
+          ]
+        ],
+        "basis": "Luxury category A/1-A/8-A/9 flag enum (false / true)"
+      },
+      "rateField": {
+        "field": "municipalRatePct",
+        "outputId": "annualImuEur",
+        "evaluationDate": "2026-06-16",
+        "valid": [
+          "0.86",
+          144480
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "1.15",
+            null
+          ],
+          [
+            "1.065",
+            null
+          ]
+        ],
+        "basis": "Municipal IMU rate % (0.00..1.14, <=2dp)"
+      },
+      "shareField": {
+        "field": "ownershipSharePct",
+        "outputId": "annualImuEur",
+        "evaluationDate": "2026-06-16",
+        "valid": [
+          "50.00",
+          89040
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100.01",
+            null
+          ],
+          [
+            "50.123",
+            null
+          ]
+        ],
+        "basis": "Co-ownership share % (0.00..100.00, <=2dp)"
+      },
+      "monthsField": {
+        "field": "monthsOwned",
+        "outputId": "annualImuEur",
+        "evaluationDate": "2026-06-16",
+        "valid": [
+          "6",
+          89040
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "13",
+            null
+          ],
+          [
+            "6.5",
+            null
+          ]
+        ],
+        "basis": "Months of possession during calendar year (integer 1..12)"
+      },
+      "reliefField": {
+        "field": "reliefMode",
+        "outputId": "annualImuEur",
+        "evaluationDate": "2026-06-16",
+        "valid": [
+          "half_base",
+          89040
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "50pct",
+            null
+          ],
+          [
+            "exempt",
+            null
+          ]
+        ],
+        "basis": "Statutory reduction enum (none / half_base / concordato_25)"
+      }
+    },
+    "boundaries": {
+      "minimumPayable12EurCliff": {
+        "field": "renditaCatastaleEur",
+        "outputId": "isBelowMinimum",
+        "evaluationDate": "2026-06-16",
+        "before": [
+          "6.45",
+          true
+        ],
+        "at": [
+          "6.46",
+          false
+        ],
+        "after": [
+          "6.47",
+          false
+        ],
+        "basis": "L. 296/2006 c. 168 €12 minimum payable cliff at 1.06%: rendita €6.45 -> €11.49 (F24 €11, belowMin=true); €6.46 -> €11.50 (F24 €12, belowMin=false)"
+      },
+      "maxRate114Boundary": {
+        "field": "municipalRatePct",
+        "outputId": "annualImuEur",
+        "evaluationDate": "2026-06-16",
+        "before": [
+          "1.06",
+          178080
+        ],
+        "at": [
+          "1.14",
+          191520
+        ],
+        "after": [
+          "1.15",
+          null
+        ],
+        "basis": "L. 160/2019 municipal rate cap: 1.06% standard cap, 1.14% max with ex-TASI surcharge, >1.14% rejected"
+      },
+      "months12Boundary": {
+        "field": "monthsOwned",
+        "outputId": "annualImuEur",
+        "evaluationDate": "2026-06-16",
+        "before": [
+          "11",
+          163240
+        ],
+        "at": [
+          "12",
+          178080
+        ],
+        "after": [
+          "13",
+          null
+        ],
+        "basis": "Possession months cap: 11m = €1,632.40, 12m = €1,780.80, 13m rejected"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 16800000,
+        "rawImuEur": 0,
+        "deductionAppliedEur": 0,
+        "annualImuEur": 0,
+        "annualImuF24Eur": 0,
+        "accontoF24Eur": 0,
+        "saldoF24Eur": 0,
+        "isExemptPrimary": true,
+        "isLuxuryPrimary": false,
+        "isBelowMinimum": false
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Non-luxury primary residence A/2 exempt €0.00 — L. 160/2019 c. 740: Abitazione principale non di lusso (A/2-A/7) is 100% exempt (€0.00)"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "renditaRivalutataEur": 105000,
+        "baseImponibileEur": 16800000,
+        "rawImuEur": 178080,
+        "deductionAppliedEur": 0,
+        "annualImuEur": 178080,
+        "annualImuF24Eur": 178100,
+        "accontoExactEur": 89040,
+        "saldoExactEur": 89040,
+        "accontoF24Eur": 89000,
+        "saldoF24Eur": 89100,
+        "isExemptPrimary": false,
+        "isLuxuryPrimary": false,
+        "isBelowMinimum": false
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Second home €1,000 rendita at 1.06% cap — 1000*1.05*160=168,000 * 1.06% = €1,780.80; F24 €1,781 (Acconto €890 / Saldo €891)"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "0.86",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 16800000,
+        "annualImuEur": 144480,
+        "annualImuF24Eur": 144500,
+        "accontoExactEur": 72240,
+        "accontoF24Eur": 72200,
+        "saldoF24Eur": 72300
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Second home €1,000 rendita at 0.86% base rate — 168,000 * 0.86% = €1,444.80; F24 €1,445 (Acconto €722 / Saldo €723)"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "50.00",
+        "monthsOwned": "6",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "annualImuEur": 44520,
+        "annualImuF24Eur": 44500,
+        "accontoExactEur": 22260,
+        "accontoF24Eur": 22300,
+        "saldoF24Eur": 22200
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: 50% co-owner for 6 months at 1.06% — 1,780.80 * 0.50 * (6/12) = €445.20; F24 €445 (Acconto €223 / Saldo €222)"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "2000.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "true",
+        "municipalRatePct": "0.60",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 33600000,
+        "rawImuEur": 201600,
+        "deductionAppliedEur": 20000,
+        "annualImuEur": 181600,
+        "annualImuF24Eur": 181600,
+        "accontoF24Eur": 90800,
+        "saldoF24Eur": 90800,
+        "isExemptPrimary": false,
+        "isLuxuryPrimary": true
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Luxury primary A/1 €2,000 rendita at 0.60% minus €200 — 2000*1.05*160=336,000 * 0.60% = €2,016 - €200 = €1,816.00"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "2000.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "true",
+        "municipalRatePct": "0.50",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "rawImuEur": 168000,
+        "deductionAppliedEur": 20000,
+        "annualImuEur": 148000,
+        "annualImuF24Eur": 148000
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Luxury primary A/1 €2,000 rendita at 0.50% base rate minus €200 — 336,000 * 0.50% = €1,680 - €200 = €1,480.00"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "200.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "true",
+        "municipalRatePct": "0.50",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 3360000,
+        "rawImuEur": 16800,
+        "deductionAppliedEur": 16800,
+        "annualImuEur": 0,
+        "annualImuF24Eur": 0,
+        "isLuxuryPrimary": true
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Luxury primary A/8 where €200 deduction exceeds raw IMU -> clamped €0 — 33,600 * 0.50% = €168 < €200 deduction -> net €0.00"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "2000.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "true",
+        "municipalRatePct": "0.60",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "6",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "rawImuEur": 100800,
+        "deductionAppliedEur": 10000,
+        "annualImuEur": 90800,
+        "annualImuF24Eur": 90800
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Luxury primary A/9 pro-rated 6 months (€100 deduction) — 2,016*(6/12)=€1,008 - 200*(6/12)=€100 = €908.00"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "2000.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "true",
+        "municipalRatePct": "0.60",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "5",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "rawImuEur": 84000,
+        "deductionAppliedEur": 8333,
+        "annualImuEur": 75667,
+        "annualImuF24Eur": 75700
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Luxury primary A/1 pro-rated 5 months (€83.333... deduction, single-step HALF_UP) — 840.00 - 200*(5/12)=756.6666... -> HALF_UP €756.67; F24 €757"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "2000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "true",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 33600000,
+        "rawImuEur": 356160,
+        "deductionAppliedEur": 0,
+        "annualImuEur": 356160,
+        "annualImuF24Eur": 356200,
+        "isExemptPrimary": false,
+        "isLuxuryPrimary": false
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Luxury second home (not primary) gets zero €200 deduction at 1.06% — 336,000 * 1.06% = €3,561.60; no €200 deduction for non-primary luxury"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "5000.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.14",
+        "ownershipSharePct": "50.00",
+        "monthsOwned": "6",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "annualImuEur": 0,
+        "annualImuF24Eur": 0,
+        "isExemptPrimary": true
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Non-luxury primary exempt regardless of 50% share, 6m, 1.14% rate — Primary non-luxury always €0.00"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.14",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "annualImuEur": 191520,
+        "annualImuF24Eur": 191500
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Second home at 1.14% max rate with ex-TASI surcharge — 168,000 * 1.14% = €1,915.20; F24 €1,915"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "0.00",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "annualImuEur": 0,
+        "annualImuF24Eur": 0,
+        "isBelowMinimum": false
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Second home with 0.00% municipal rate -> €0.00 — 0% rate yields €0.00"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "0.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "annualImuEur": 0,
+        "annualImuF24Eur": 0,
+        "isBelowMinimum": false
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Second home with 0.00% ownership share -> €0.00 — 0% share yields €0.00"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "half_base"
+      },
+      "expected": {
+        "baseImponibileEur": 16800000,
+        "effectiveBaseEur": 8400000,
+        "annualImuEur": 89040,
+        "annualImuF24Eur": 89000,
+        "accontoF24Eur": 44500,
+        "saldoF24Eur": 44500
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Statutory -50% base reduction (half_base: historic/uninhabitable/comodato) — L. 160/2019 c. 747: 50% base €84,000 * 1.06% = €890.40; F24 €890"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "concordato_25"
+      },
+      "expected": {
+        "baseImponibileEur": 16800000,
+        "effectiveBaseEur": 16800000,
+        "annualImuEur": 133560,
+        "annualImuF24Eur": 133600
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Statutory -25% Canone Concordato (concordato_25: 75% payable) — L. 160/2019 c. 760: €1,780.80 * 0.75 = €1,335.60; F24 €1,336"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "800.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "0.76",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "concordato_25"
+      },
+      "expected": {
+        "baseImponibileEur": 13440000,
+        "annualImuEur": 76608,
+        "annualImuF24Eur": 76600
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Canone Concordato at 0.76% municipal rate, rendita €800 — 134,400 * 0.76% * 0.75 = €766.08; F24 €766"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "2000.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "true",
+        "municipalRatePct": "0.60",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "half_base"
+      },
+      "expected": {
+        "rawImuEur": 100800,
+        "deductionAppliedEur": 20000,
+        "annualImuEur": 80800,
+        "annualImuF24Eur": 80800
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Luxury primary A/1 historic building (-50% base) minus €200 deduction — 336,000*0.5*0.60%=€1,008 - €200 = €808.00"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "1",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "annualImuEur": 14840,
+        "annualImuF24Eur": 14800
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "1 month possession, rendita €1,000 at 1.06% — 1,780.80 / 12 = €148.40; F24 €148"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "33.33",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "annualImuEur": 59354,
+        "annualImuF24Eur": 59400
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "33.33% fractional co-ownership, rendita €1,000 at 1.06% — 178080 * 3333 / 10000 = 59354.064 -> €593.54; F24 €594"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "50.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "0.75",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "2",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 840000,
+        "annualImuEur": 1050,
+        "annualImuF24Eur": 1100,
+        "accontoExactEur": 525,
+        "saldoExactEur": 525,
+        "accontoF24Eur": 500,
+        "saldoF24Eur": 600,
+        "isBelowMinimum": true
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "F24 HALF_UP exact .50 boundary + below €12 minimum (€10.50 -> F24 €11) — 8,400 * 0.75% * 2/12 = €10.50 -> F24 HALF_UP €11 (< €12 minimum)"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "6.84",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.00",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 114912,
+        "annualImuEur": 1149,
+        "annualImuF24Eur": 1100,
+        "isBelowMinimum": true
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "€12 minimum cliff: €11.49 exact -> F24 €11 (isBelowMinimum=true) — 6.84*168*1% = €11.4912 -> €11.49 -> F24 €11 (< €12)"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "6.85",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.00",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 115080,
+        "annualImuEur": 1151,
+        "annualImuF24Eur": 1200,
+        "isBelowMinimum": false
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "€12 minimum cliff: €11.51 exact -> F24 €12 (isBelowMinimum=false) — 6.85*168*1% = €11.508 -> €11.51 -> F24 €12 (payable)"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "0.01",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "renditaRivalutataEur": 1,
+        "baseImponibileEur": 168,
+        "annualImuEur": 2,
+        "annualImuF24Eur": 0,
+        "isBelowMinimum": false
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Minimum positive rendita €0.01 at 1.06% -> €0.02 exact, F24 €0 — 0.01*168*1.06% = €0.0178 -> €0.02; F24 €0"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "800.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "renditaRivalutataEur": 84000,
+        "baseImponibileEur": 13440000,
+        "annualImuEur": 142464,
+        "annualImuF24Eur": 142500,
+        "accontoExactEur": 71232,
+        "accontoF24Eur": 71200,
+        "saldoF24Eur": 71300
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Standard Milan/Rome second home rendita €800 at 1.06% — 800*168*1.06% = €1,424.64; F24 €1,425 (Acconto €712 / Saldo €713)"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "450.50",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "0.96",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "renditaRivalutataEur": 47303,
+        "baseImponibileEur": 7568400,
+        "annualImuEur": 72657,
+        "annualImuF24Eur": 72700
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Decimal rendita €450.50 at 0.96% (revaluation HALF_UP .5 cent) — 450.50*1.05=473.025->473.03; 450.50*168=75,684 * 0.96% = €726.5664 -> €726.57"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1200.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "25.00",
+        "monthsOwned": "9",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 20160000,
+        "annualImuEur": 40068,
+        "annualImuF24Eur": 40100,
+        "accontoExactEur": 20034,
+        "accontoF24Eur": 20000,
+        "saldoF24Eur": 20100
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Inherited second home 25% share for 9 months, rendita €1,200 at 1.06% — 201,600*1.06%*0.25*(9/12) = €400.68; F24 €401"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1500.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "0.86",
+        "ownershipSharePct": "50.00",
+        "monthsOwned": "8",
+        "reliefMode": "half_base"
+      },
+      "expected": {
+        "baseImponibileEur": 25200000,
+        "effectiveBaseEur": 12600000,
+        "annualImuEur": 36120,
+        "annualImuF24Eur": 36100
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Uninhabitable second home (half_base), 50% share, 8m, rendita €1,500 at 0.86% — 252,000*0.86%*0.5*0.5*(8/12) = €361.20; F24 €361"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "900.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "0.90",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "10",
+        "reliefMode": "concordato_25"
+      },
+      "expected": {
+        "baseImponibileEur": 15120000,
+        "annualImuEur": 85050,
+        "annualImuF24Eur": 85100,
+        "accontoExactEur": 42525,
+        "accontoF24Eur": 42500,
+        "saldoF24Eur": 42600
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Canone concordato rented flat, 10 months, rendita €900 at 0.90% — 151,200*0.90%*(10/12)*0.75 = €850.50; F24 €851"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "10000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 168000000,
+        "annualImuEur": 1780800,
+        "annualImuF24Eur": 1780800,
+        "accontoF24Eur": 890400,
+        "saldoF24Eur": 890400
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "High-value second home villa rendita €10,000 at 1.06% — 1,680,000 * 1.06% = €17,808.00"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "2000.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "true",
+        "municipalRatePct": "0.60",
+        "ownershipSharePct": "50.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "rawImuEur": 100800,
+        "deductionAppliedEur": 20000,
+        "annualImuEur": 80800,
+        "annualImuF24Eur": 80800
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Luxury primary A/1 50% ownership share, full €200 deduction per LAW-SPEC §3.3 — 336,000*0.60%*0.5=€1,008 - €200 = €808.00"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "2000.00",
+        "isPrimaryResidence": "true",
+        "isLuxuryCategory": "true",
+        "municipalRatePct": "0.60",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "1",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "rawImuEur": 16800,
+        "deductionAppliedEur": 1667,
+        "annualImuEur": 15133,
+        "annualImuF24Eur": 15100
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Luxury primary A/8 1 month possession (€16.666... deduction) — 168.00 - 200/12 = 151.3333... -> €151.33; F24 €151"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-16",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "500000.00",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "1.06",
+        "ownershipSharePct": "100.00",
+        "monthsOwned": "12",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 8400000000,
+        "annualImuEur": 89040000,
+        "annualImuF24Eur": 89040000
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Ultra-high rendita €500,000 at 1.06% (BigInt precision check) — 500,000*168=84,000,000 * 1.06% = €890,400.00"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "it-imu-calc-2026",
+      "input": {
+        "renditaCatastaleEur": "1234.56",
+        "isPrimaryResidence": "false",
+        "isLuxuryCategory": "false",
+        "municipalRatePct": "0.86",
+        "ownershipSharePct": "75.50",
+        "monthsOwned": "7",
+        "reliefMode": "none"
+      },
+      "expected": {
+        "baseImponibileEur": 20740608,
+        "annualImuEur": 78557,
+        "annualImuF24Eur": 78600,
+        "accontoExactEur": 39279,
+        "saldoExactEur": 39278,
+        "accontoF24Eur": 39300,
+        "saldoF24Eur": 39300
+      },
+      "sourceRefs": [
+        "https://www.finanze.gov.it/it/fiscalita-regionale-e-locale/Imposta-municipale-propria-IMU/"
+      ],
+      "derivation": [
+        "Last day of 2026 law window (2026-12-31) complex fractional pro-rata — 1234.56*168*0.86%*75.50%*(7/12)=€785.5678 -> €785.57; F24 €786"
+      ]
+    }
+  ]
+}

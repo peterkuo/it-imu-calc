@@ -54,3 +54,9 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs it-imu-calc
 - **公關佇列**：已透過 `publish-app.mjs it-imu-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+- 2026-12-29 v003 本機候選修正 IT-IMU-CALC-P2-001 持有 0 月自動改為 12 月。原例、恢復、離線與工具檢查見 T3 wave4 回條。未提交、未發布，待獨立複驗。
+
+- T3 phase9 v003，本機靜態修正 css-grid-unbounded-single-col、css-top-gap-double-safe-area、header-language-select、missing-data-region。網頁與離線測試見 phase9/T3/it-imu-calc.json。LAW_META 與複核提示待查證，未找到原有 reviewDue，未推定日期或更動公式。未提交或發布，待獨立複驗。
+
+- **2027-01-01 (`v003`, T3-LOW #29)**: 全量升級至 `calculator-kit v1.2`（`v1.1.0-shell` + `shell.lock.json`），補齊 `isPrimaryResidence` 與 `isLuxuryCategory` 欄位修復 `LAW-SPEC.md` Section 5（非豪宅自住 Prima Casa A/2–A/7 精確免稅 €0.00；豪宅 A/1-A/8-A/9 自住套用 €200 × 月數 / 12 扣除額），保留 F24 整歐元四捨五入、Acconto/Saldo 分期與 −50%/−25% 法定減免；補齊 34 組獨立手算 Oracle、義／英／繁三語 UI 與 [test-profile.json](../tools/test-profile.json)（`v003`, `confirmed`）。
